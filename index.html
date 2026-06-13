@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#f4efe6" />
+    <meta
+      name="description"
+      content="Relic Lens identifies antiques and collectables, estimates value and rarity, and catalogues your collection."
+    />
+    <title>Relic Lens</title>
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <button class="brand" data-go="scan" aria-label="Go to scanner">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/><circle cx="12" cy="12" r="4"/><path d="m15 15 2.2 2.2"/></svg>
+          </span>
+          <span>
+            <strong>Relic Lens</strong>
+            <small>Every object has a story</small>
+          </span>
+        </button>
+        <button class="icon-button" id="helpButton" aria-label="Scanning help">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9a2.6 2.6 0 1 1 3.9 2.25c-.9.52-1.5 1-1.5 2.25"/><path d="M12 17h.01"/></svg>
+        </button>
+      </header>
+
+      <main>
+        <section class="view active" id="scanView" aria-labelledby="scanTitle">
+          <div class="intro">
+            <p class="eyebrow">AI OBJECT IDENTIFICATION</p>
+            <h1 id="scanTitle">What have you<br /><em>discovered?</em></h1>
+            <p>Point your camera at an antique or collectable. We’ll uncover its story, value and rarity.</p>
+          </div>
+
+          <div class="camera-card" id="cameraCard">
+            <video id="cameraFeed" playsinline muted></video>
+            <canvas id="captureCanvas" hidden></canvas>
+            <img id="capturePreview" alt="Captured object" hidden />
+            <div class="camera-empty" id="cameraEmpty">
+              <div class="viewfinder-icon" aria-hidden="true">
+                <span></span>
+                <svg viewBox="0 0 24 24"><path d="M14.5 5 13 3h-2L9.5 5H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.5Z"/><circle cx="12" cy="12" r="4"/></svg>
+              </div>
+              <strong>Ready to identify</strong>
+              <span>Camera access starts when you tap below</span>
+            </div>
+            <div class="camera-overlay" id="cameraOverlay" hidden>
+              <i class="corner top-left"></i><i class="corner top-right"></i>
+              <i class="corner bottom-left"></i><i class="corner bottom-right"></i>
+              <span>Centre the object in the frame</span>
+            </div>
+            <div class="scan-line" id="scanLine" hidden></div>
+          </div>
+
+          <div class="camera-actions">
+            <button class="primary-button" id="cameraButton">
+              <svg viewBox="0 0 24 24"><path d="M14.5 5 13 3h-2L9.5 5H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.5Z"/><circle cx="12" cy="12" r="4"/></svg>
+              <span>Open camera</span>
+            </button>
+            <label class="secondary-button" for="photoInput">
+              <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9" r="1.5"/><path d="m21 15-5-5L5 20"/></svg>
+              Use a photo
+            </label>
+            <input id="photoInput" type="file" accept="image/*" capture="environment" hidden />
+          </div>
+
+          <div class="trust-row" aria-label="App features">
+            <span><i>✦</i> AI analysis</span>
+            <span><i>◇</i> Market insight</span>
+            <span><i>⌾</i> Private by default</span>
+          </div>
+        </section>
+
+        <section class="view" id="resultView" aria-labelledby="resultTitle">
+          <button class="back-button" id="backToScan">
+            <svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>
+            New scan
+          </button>
+
+          <div class="result-hero">
+            <img id="resultImage" alt="Scanned antique" />
+            <div class="result-shade"></div>
+            <span class="confidence-pill"><i></i> <b id="resultConfidence">Analysing image</b></span>
+            <div class="result-heading">
+              <p>LIKELY IDENTIFICATION</p>
+              <h1 id="resultTitle">Examining your find…</h1>
+              <span id="resultOrigin">Looking for visual evidence</span>
+            </div>
+          </div>
+
+          <div class="result-content">
+            <div class="stat-grid">
+              <article>
+                <span>ESTIMATED VALUE</span>
+                <strong id="resultValue">—</strong>
+                <small id="resultValueBasis">AI market estimate</small>
+              </article>
+              <article>
+                <span>SCARCITY</span>
+                <strong class="rarity-label" id="resultRarity">Unknown</strong>
+                <div class="rarity-scale" id="rarityScale"><i></i><i></i><i></i><i></i><i></i></div>
+              </article>
+            </div>
+
+            <article class="story-card">
+              <div class="section-heading">
+                <span class="section-icon">
+                  <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/></svg>
+                </span>
+                <div><p>THE STORY</p><h2>History & original context</h2></div>
+              </div>
+              <p id="resultHistory">The object’s likely history and original purpose will appear here after analysis.</p>
+              <button class="text-button" id="readMoreButton">Read full history <span>→</span></button>
+              <div class="history-more" id="historyMore" hidden>
+                <p id="resultHistoryMore"></p>
+              </div>
+            </article>
+
+            <article class="details-card">
+              <div class="section-heading">
+                <span class="section-icon">
+                  <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg>
+                </span>
+                <div><p>WHAT TO CHECK</p><h2>Identification details</h2></div>
+              </div>
+              <ul id="resultDetails">
+                <li><span>Material</span><strong>Analysing…</strong></li>
+                <li><span>Likely origin</span><strong>Analysing…</strong></li>
+                <li><span>Condition</span><strong>Analysing…</strong></li>
+                <li><span>Look for</span><strong>Analysing…</strong></li>
+              </ul>
+              <div class="caution">
+                <svg viewBox="0 0 24 24"><path d="M12 3 2.5 20h19L12 3Z"/><path d="M12 9v5M12 17h.01"/></svg>
+                <p><strong id="resultCautionTitle">Worth a closer look</strong> <span id="resultCaution">Photograph any marks, signatures or damage for a more accurate result.</span></p>
+              </div>
+            </article>
+
+            <div class="result-actions">
+              <button class="primary-button" id="addCollectionButton">
+                <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+                Add to collection
+              </button>
+              <button class="square-button" id="shareButton" aria-label="Share result">
+                <svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4M8.6 13.5l6.8 4"/></svg>
+              </button>
+            </div>
+            <p class="disclaimer">AI identification and values are guides, not authentication or a formal appraisal. Values vary by condition, provenance, location and market demand.</p>
+          </div>
+        </section>
+
+        <section class="view" id="collectionView" aria-labelledby="collectionTitle">
+          <div class="collection-header">
+            <div>
+              <p class="eyebrow">YOUR CABINET OF CURIOSITIES</p>
+              <h1 id="collectionTitle">My collection</h1>
+            </div>
+            <button class="icon-button warm" data-go="scan" aria-label="Scan a new object">
+              <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+            </button>
+          </div>
+
+          <div class="collection-summary">
+            <div><strong id="collectionCount">0</strong><span>Objects</span></div>
+            <div><strong id="collectionValue">£0</strong><span>Est. value</span></div>
+            <div><strong id="rareCount">0</strong><span>Rare finds</span></div>
+          </div>
+
+          <div class="collection-tools">
+            <label class="search-box">
+              <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+              <input id="collectionSearch" type="search" placeholder="Search your collection" />
+            </label>
+            <select id="collectionFilter" aria-label="Filter collection">
+              <option value="all">All items</option>
+              <option value="uncommon">Uncommon</option>
+              <option value="rare">Rare</option>
+            </select>
+          </div>
+
+          <div class="collection-grid" id="collectionGrid"></div>
+          <div class="empty-collection" id="emptyCollection">
+            <span class="empty-gem">◇</span>
+            <h2>Your collection awaits</h2>
+            <p>Scan your first find to begin building a personal catalogue of objects and their stories.</p>
+            <button class="primary-button" data-go="scan">Scan your first object</button>
+          </div>
+        </section>
+
+        <section class="view" id="profileView" aria-labelledby="profileTitle">
+          <div class="profile-header">
+            <p class="eyebrow">RELIC LENS</p>
+            <h1 id="profileTitle">Your field guide</h1>
+            <p>Built for curious collectors, market mornings and objects with a past.</p>
+          </div>
+          <div class="profile-card">
+            <span class="profile-monogram">CL</span>
+            <div><h2>Collector</h2><p>Local collection · private</p></div>
+          </div>
+          <div class="settings-list">
+            <button><span>£</span><div><strong>Currency</strong><small>British pound (GBP)</small></div><b>›</b></button>
+            <button><span>⌾</span><div><strong>Privacy</strong><small>Photos stay on this device</small></div><b>›</b></button>
+            <button><span>?</span><div><strong>About valuations</strong><small>How estimates are calculated</small></div><b>›</b></button>
+          </div>
+          <div class="expert-note">
+            <p>COLLECTOR’S NOTE</p>
+            <blockquote>“Buy what speaks to you. Research turns an object into a story.”</blockquote>
+          </div>
+        </section>
+      </main>
+
+      <nav class="bottom-nav" aria-label="Main navigation">
+        <button class="active" data-go="scan">
+          <svg viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/><circle cx="12" cy="12" r="3"/></svg>
+          <span>Scan</span>
+        </button>
+        <button data-go="collection">
+          <svg viewBox="0 0 24 24"><path d="m12 3 8 4-8 4-8-4 8-4Z"/><path d="m4 12 8 4 8-4M4 17l8 4 8-4"/></svg>
+          <span>Collection</span>
+        </button>
+        <button data-go="profile">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+          <span>Profile</span>
+        </button>
+      </nav>
+    </div>
+
+    <dialog id="saveDialog">
+      <form method="dialog" id="saveForm">
+        <div class="dialog-grip"></div>
+        <div class="dialog-heading">
+          <div><p>ADD TO COLLECTION</p><h2>Keep this discovery</h2></div>
+          <button value="cancel" class="close-button" aria-label="Close">×</button>
+        </div>
+        <label>Object name<input id="itemName" required /></label>
+        <div class="form-row">
+          <label>Price paid<input id="itemPrice" type="number" min="0" placeholder="0" /></label>
+          <label>Date found<input id="itemDate" type="date" /></label>
+        </div>
+        <label>Where you found it<input id="itemLocation" placeholder="e.g. Kempton antiques market" /></label>
+        <label>Notes<textarea id="itemNotes" rows="3" placeholder="Condition, marks, seller details…"></textarea></label>
+        <button class="primary-button" value="default" type="submit">Add to my collection</button>
+      </form>
+    </dialog>
+
+    <dialog id="helpDialog">
+      <div class="help-content">
+        <button class="close-button" id="closeHelp" aria-label="Close">×</button>
+        <p class="eyebrow">FOR A BETTER MATCH</p>
+        <h2>How to scan an object</h2>
+        <ol>
+          <li><span>1</span><div><strong>Use even light</strong><p>Avoid harsh glare and deep shadows.</p></div></li>
+          <li><span>2</span><div><strong>Fill the frame</strong><p>Keep the entire object visible against a simple background.</p></div></li>
+          <li><span>3</span><div><strong>Scan the details</strong><p>Take extra views of marks, labels, signatures and damage.</p></div></li>
+        </ol>
+        <button class="primary-button" id="understoodButton">Understood</button>
+      </div>
+    </dialog>
+
+    <div class="toast" id="toast" role="status"></div>
+    <script src="app.js"></script>
+  </body>
+</html>

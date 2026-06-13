@@ -1,0 +1,10 @@
+{
+  "name": "Relic Lens",
+  "short_name": "Relic Lens",
+  "description": "Identify, value and catalogue antiques and collectables.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f6f1e8",
+  "theme_color": "#183d32",
+  "icons": []
+}

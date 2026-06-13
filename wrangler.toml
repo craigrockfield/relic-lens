@@ -1,0 +1,6 @@
+name = "relic-lens"
+compatibility_date = "2026-06-13"
+pages_build_output_dir = "."
+
+[vars]
+OPENAI_MODEL = "gpt-5-mini"
